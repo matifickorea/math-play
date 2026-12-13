@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주사위 굴리기</title>
+<meta name="claude:search" content="화면을 누르면 주사위가 굴러가고, 나온 주사위 눈과 숫자를 크게 보여 주는 휴대폰용 주사위 페이지예요. 종이 놀이판이나 보드게임을 할 때 주사위 대신 쓸 수 있어요. 초록 바탕에 흰 주사위 하나가 있는 단순한 화면이에요.">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#0f4a39;color:#fffdf8;font-family:'Jua',system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;user-select:none;-webkit-tap-highlight-color:transparent;padding:24px}
+#die{width:min(86vw,58vh,620px);aspect-ratio:1;border:0;border-radius:18%;background:#fffdf8;box-shadow:0 10px 0 #c9d2cd;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:12%;cursor:pointer}
+#die span{display:grid;place-items:center}
+#die i{width:62%;aspect-ratio:1;border-radius:50%;background:#17231f;display:block}
+#die:focus-visible{outline:4px solid #ffc94d;outline-offset:6px}
+#die.roll{animation:r .55s}
+@keyframes r{0%{transform:rotate(0)}30%{transform:rotate(-20deg) scale(1.08)}60%{transform:rotate(16deg) scale(.96)}100%{transform:rotate(0)}}
+#num{font-size:min(30vw,18vh,180px);line-height:1;min-height:1em}
+p{margin:0;font-size:19px;color:#cfe6dc}
+@media (prefers-reduced-motion:reduce){#die.roll{animation:none}}
+</style>
+</head>
+<body>
+<button id="die" aria-label="주사위 굴리기"></button>
+<div id="num" aria-live="polite"></div>
+<p id="tip">주사위를 눌러요</p>
+<script>
+{
+const P={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const d=document.getElementById('die'),n=document.getElementById('num'),tip=document.getElementById('tip');
+const draw=v=>{d.innerHTML=Array.from({length:9},(_,i)=>`<span>${P[v].includes(i)?'<i></i>':''}</span>`).join('')};
+let busy=false;
+draw(6);
+d.addEventListener('click',()=>{
+  if(busy)return;busy=true;n.textContent='';
+  d.classList.remove('roll');void d.offsetWidth;d.classList.add('roll');
+  let t=0;const it=setInterval(()=>{draw(1+Math.floor(Math.random()*6));
+    if(++t>7){clearInterval(it);const v=1+Math.floor(Math.random()*6);draw(v);n.textContent=v;d.setAttribute('aria-label',`주사위 ${v}. 다시 굴리기`);tip.textContent='다시 누르면 또 굴러가요';busy=false}},70);
+});
+}
+</script>
+</body>
+</html>
